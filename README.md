@@ -37,4 +37,14 @@ IBDA3202_Secure/
     └── 429.html           ← Rate Limited
 ```
 ---
+## Deployment:
+
+Anda dapat mendeploy dengan menggunakan skrip deploy.sh pada file deployment
+```
+cd deployment
+chmod +x deploy.sh
+sudo ./deploy.sh
+```
+Notes: Perintah dijalankan menggunakan OS linux
+---
 *Dibuat untuk keperluan edukasi cybersecurity — IBDA3202*
