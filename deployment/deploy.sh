@@ -83,6 +83,7 @@ log_section "4/9 Virtual Environment & Install Packages"
 # ══════════════════════════════════════════════════════════════
 
 cd "$APP_DEST"
+
 sudo -u "$APP_USER" python3 -m venv venv
 sudo -u "$APP_USER" ./venv/bin/pip install -q --upgrade pip
 sudo -u "$APP_USER" ./venv/bin/pip install -q -r requirements.txt

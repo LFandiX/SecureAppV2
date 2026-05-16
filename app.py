@@ -24,6 +24,7 @@ Keamanan yang diimplementasikan:
 
 import os, re, time, secrets, sqlite3, logging, uuid
 from collections import defaultdict
+from typing import Dict, List
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 from urllib.parse import urlparse
@@ -69,7 +70,7 @@ ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 #  [S12] Rate Limiting — tanpa library eksternal
 #  Menyimpan timestamp request per IP di memori.
 # ─────────────────────────────────────────────
-_rate_store: dict[str, list[float]] = defaultdict(list)
+_rate_store: Dict[str, List[float]] = defaultdict(list)
 
 def check_rate_limit(ip: str, limit: int = 10, window: int = 60) -> bool:
     """True = diizinkan | False = dibatasi (rate limited)"""
@@ -378,12 +379,25 @@ def products():
     categories = db.execute("SELECT DISTINCT category FROM products WHERE is_active=1").fetchall()
     return render_template("products.html", products=prods, categories=categories, selected=category)
 
+# Pattern SQLi
+SQLI_PATTERN = re.compile(
+    r"(\b(UNION|SELECT|DROP|INSERT|UPDATE|DELETE|EXEC|SLEEP|WAITFOR|BENCHMARK)\b|--|;|0x[0-9a-f]+)",
+    re.IGNORECASE
+)
+
 @app.route("/search")
 def search():
     query   = request.args.get("q", "")[:100].strip()
     db      = get_db()
     results = []
+    ip      = request.headers.get("X-Real-IP", request.remote_addr)
     if query:
+        if SQLI_PATTERN.search(query):
+            app.logger.warning(f"SEARCH | IP={ip} | Query='{query}' | SQLI_DETECTED=True")
+            return render_template("search.html", results=[], query=query)
+
+        app.logger.info(f"SEARCH | IP={ip} | Query='{query}'")
+
         q = f"%{query}%"
         results = db.execute(
             "SELECT * FROM products WHERE (name LIKE ? OR description LIKE ?) AND is_active=1",
